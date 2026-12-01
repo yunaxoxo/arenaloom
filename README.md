@@ -1,25 +1,27 @@
-# slab-grad
+# tessera
 
 **`#![no_std]` Zero-Allocation Static-Arena Autograd & Mixed-Precision Micro-Training Engine in Rust**
 
 *Plan lifetimes statically. Pack tensors in place. Rematerialize under hard RAM caps.*
 
-`slab-grad` is a zero-heap-allocation reverse-mode automatic differentiation and micro-training engine written in pure `#![no_std]` Rust (with zero `extern crate alloc` linkage). Instead of allocating dynamic heap buffers during forward and backward passes, `slab-grad` compiles a static neural network computation graph into a deterministic execution schedule over a single caller-supplied `&mut [u8]` slice—packing non-overlapping activations and gradients via interval coloring, storing activations in mixed precision (`FP32` / `BF16` / `INT8`), and automatically trading recomputation for bytes when constrained by a hard RAM budget (`--budget B`).
+`tessera` is a zero-heap-allocation reverse-mode automatic differentiation and micro-training engine written in pure `#![no_std]` Rust with zero `extern crate alloc` linkage. Instead of allocating dynamic heap buffers during forward and backward passes, `tessera` compiles a static neural network computation graph into a deterministic execution plan over a single caller-supplied `&mut [u8]` slice—tiling non-overlapping activations and gradients via interval coloring, storing activations in mixed precision (`FP32` / `BF16` / `INT8`), and automatically trading recomputation for bytes when constrained by a hard RAM ceiling (`--budget B`).
 
 ---
 
-## Core Architecture & Differentiators
+## Why `tessera`?
+
+Standard ML runtimes (`PyTorch`, `burn`, `candle`) rely on dynamic heap allocators and runtime reference counting, while embedded inference engines (`TFLite Micro`) strip out backpropagation entirely. `tessera` brings deterministic, bounded-memory training to bare-metal, WASM, and strict-RAM environments:
 
 1. **`#![no_std]` Zero-Heap Guarantee (`0` `alloc` Linkage):**
-   The core engine compiles without `std` or `alloc`, proving at compile time—and verifying in CI via a custom `#[global_allocator]` harness—that `train_step()` performs `0` heap allocations.
+   The core crate compiles without `std` or `alloc`, proving by construction—and verifying in CI via a custom `#[global_allocator]` harness—that `train_step()` performs `0` heap allocations.
 2. **Interval-Colored Dynamic Storage Allocation (DSA):**
-   Analyzes exact tensor birth and death steps $[t_{\text{birth}}, t_{\text{death}}]$ across the forward + backward tape and packs ephemeral buffers into overlapping aligned offsets, cutting peak scratch RAM by 50–70% compared to linear bump allocation.
+   Computes exact tensor birth and death steps $[t_{\text{birth}}, t_{\text{death}}]$ across the forward + backward tape and packs ephemeral buffers into overlapping aligned offsets, cutting peak scratch RAM by 50–70% compared to linear bump allocation.
 3. **Hard RAM-Budget Activation Checkpointing (`--budget B`):**
-   When full activation storage exceeds a caller-defined byte ceiling (e.g., `16 KB`), a dynamic-programming rematerialization solver selects optimal checkpoint boundaries—discarding intermediate activations during forward and recomputing them just-in-time during backpropagation to stay strictly under the byte cap.
+   When full activation storage exceeds a caller-defined byte cap (e.g., `16 KB`), a dynamic-programming rematerialization solver selects optimal checkpoint boundaries—discarding intermediate activations during forward and recomputing them just-in-time during backpropagation to stay strictly under the byte ceiling.
 4. **Mixed-Precision Slab Views (`FP32` / `BF16` / `INT8`):**
-   Packs forward activations as `BF16` or per-tensor symmetric `INT8` alongside `FP32` master weights and gradient accumulators to shrink scratch slab width without sacrificing training convergence.
-5. **Closed-Loop Ecosystem Integration (`kuro` & `kv-pager`):**
-   Compiles cleanly to `wasm32-unknown-unknown` for step-by-step linear memory forensics inside `kuro`, while supplying its recomputation-vs-storage cost model to `kv-pager` for NVMe swap arbitration.
+   Packs forward activations as `BF16` or per-tensor symmetric `INT8` alongside `FP32` master weights and gradient accumulators to halve or quarter scratch slab width without sacrificing convergence.
+5. **Closed-Loop Ecosystem Integration (`kuro` & `sluice`):**
+   Compiles cleanly to `wasm32-unknown-unknown` for step-by-step linear memory forensics inside `kuro`, while exporting its recomputation-vs-storage cost model to `sluice` for NVMe swap arbitration.
 
 ---
 
@@ -55,7 +57,7 @@
 ## Repository Structure
 
 ```text
-slab-grad/
+tessera/
 ├── Cargo.toml                  # `#![no_std]` core crate + std CLI & visualizer binary
 ├── src/
 │   ├── lib.rs                  # Public `#![no_std]` engine API & error types
@@ -83,8 +85,8 @@ slab-grad/
 
 ### 1. Clone & Verify `#![no_std]` Build
 ```bash
-git clone [https://github.com/yunaxoxo/slab-grad.git](https://github.com/yunaxoxo/slab-grad.git)
-cd slab-grad
+git clone [https://github.com/yunaxoxo/tessera.git](https://github.com/yunaxoxo/tessera.git)
+cd tessera
 cargo check --no-default-features
 ```
 
