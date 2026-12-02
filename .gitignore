@@ -1,0 +1,8 @@
+/target/
+web/node_modules/
+web/dist/
+web/public/trace.json
+.DS_Store
+.idea/
+.vscode/
+graphify-out/

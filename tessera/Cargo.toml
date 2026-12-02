@@ -1,0 +1,14 @@
+[package]
+name = "tessera"
+version = "0.1.0"
+edition = "2024"
+description = "A no_std, allocation-free executor of statically planned training steps"
+readme = "../README.md"
+license = "MIT"
+keywords = ["no-std", "embedded", "autodiff", "training", "tinyml"]
+categories = ["no-std", "embedded", "science"]
+# Set `license` (and add a LICENSE file) and remove this line to publish on crates.io.
+publish = false
+
+# No dependencies, by design: nothing here may bring in an allocator.
+[dependencies]

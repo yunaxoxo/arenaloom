@@ -1,0 +1,78 @@
+/* tessera: a mosaic on a stone ground. Two tile colours carry the meaning (activations, gradients),
+   a third marks recomputation. Space Grotesk for text, Space Mono for numbers. Change tokens here only. */
+
+:root {
+  color-scheme: light;
+  --ground: #f3f1ec;
+  --sheet: #fbfaf8;
+  --rule: #ddd8cd;
+  --ink: #1f1d1a;
+  --meta: #4f4a42; /* 7.9:1 on ground */
+  --muted: #6b655b; /* 5.1:1 on ground */
+  --activation: #b4532a;
+  --grad: #2f6f73;
+  --recomputed: #c99a2e;
+  --other: #8a8478;
+  --sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+  --gutter: clamp(16px, 3vw, 40px);
+  --target: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 0.9375rem/1.55 var(--sans); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.shell { max-width: 1120px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 28px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px;
+  border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+h1 { margin: 0; font-size: 1.375rem; font-weight: 600; }
+h1 span { color: var(--muted); font-weight: 400; }
+h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+.source { margin: 0; color: var(--meta); font-size: 0.875rem; }
+.lede { margin: -8px 0 0; max-width: 46rem; font-size: 1.0625rem; }
+
+.figures { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
+.figures dt { color: var(--meta); font-size: 0.8125rem; }
+.figures dd { margin: 2px 0 0; font: 600 1.375rem var(--mono); font-variant-numeric: tabular-nums; }
+
+.map-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
+.map-head h2 { margin: 0; }
+.pick { border: 0; margin: 0; padding: 0; display: flex; gap: 4px 18px; flex-wrap: wrap; }
+.pick label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); cursor: pointer; }
+.pick input { accent-color: var(--ink); width: 18px; height: 18px; }
+
+.slab { margin: 8px 0 0; background: var(--sheet); border: 1px solid var(--rule); padding: 12px; }
+.slab svg, .loss svg { width: 100%; height: auto; display: block; }
+.grid { stroke: var(--rule); }
+.used { stroke: var(--ink); stroke-dasharray: 4 3; }
+.axis { fill: var(--muted); font: 11px var(--mono); }
+rect[data-kind="activation"], .swatch[data-kind="activation"] { fill: var(--activation); background: var(--activation); }
+rect[data-kind="grad"], .swatch[data-kind="grad"] { fill: var(--grad); background: var(--grad); }
+rect[data-kind="recomputed"], .swatch[data-kind="recomputed"] { fill: var(--recomputed); background: var(--recomputed); }
+rect[data-kind="loss"], .swatch[data-kind="loss"] { fill: var(--other); background: var(--other); }
+rect[data-focus] { stroke: var(--ink); stroke-width: 2; }
+.slab figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 0.8125rem; color: var(--meta); }
+.key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+.key[data-k="activation"]::before { background: var(--activation); }
+.key[data-k="grad"]::before { background: var(--grad); }
+.key[data-k="recomputed"]::before { background: var(--recomputed); }
+.note { color: var(--muted); }
+
+.pair { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+.table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid var(--rule); background: var(--sheet); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+thead th { position: sticky; top: 0; background: var(--sheet); color: var(--meta); font-weight: 500; font-size: 0.8125rem; }
+thead th:not(:first-child), td { text-align: right; }
+tbody th { font-weight: 400; white-space: nowrap; }
+tr[data-focus] { background: var(--ground); }
+.swatch { display: inline-block; width: 8px; height: 8px; margin-right: 8px; }
+.loss { margin: 0; background: var(--sheet); border: 1px solid var(--rule); padding: 12px; }
+.curve { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+code { font: 0.8125rem var(--mono); padding: 2px 4px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
+.mark { display: inline-block; width: 22px; height: 22px; margin-right: 10px; vertical-align: -4px; border-radius: 5px; }

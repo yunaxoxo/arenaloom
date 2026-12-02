@@ -1,122 +1,92 @@
 # tessera
 
-**`#![no_std]` Zero-Allocation Static-Arena Autograd & Mixed-Precision Micro-Training Engine in Rust**
+**Plan a neural network's training step ahead of time; run it in a byte slice you own, with no allocator.**
 
-*Plan lifetimes statically. Pack tensors in place. Rematerialize under hard RAM caps.*
+tessera splits training into two programs. The **planner** (`tessera-plan`, ordinary Rust) builds the computation
+graph, derives the backward pass, works out when every intermediate tensor is born and dies, and packs tensors whose
+lifetimes do not overlap into the same bytes. Under a byte budget it also chooses which activations to drop and
+recompute during the backward pass. The **runtime** (`tessera`, `#![no_std]`, no `alloc`) only executes that plan:
+every activation, gradient and weight lives at a fixed offset in one `&mut [u8]` the caller provides, and a training
+step allocates nothing.
 
-`tessera` is a zero-heap-allocation reverse-mode automatic differentiation and micro-training engine written in pure `#![no_std]` Rust with zero `extern crate alloc` linkage. Instead of allocating dynamic heap buffers during forward and backward passes, `tessera` compiles a static neural network computation graph into a deterministic execution plan over a single caller-supplied `&mut [u8]` slice—tiling non-overlapping activations and gradients via interval coloring, storing activations in mixed precision (`FP32` / `BF16` / `INT8`), and automatically trading recomputation for bytes when constrained by a hard RAM ceiling (`--budget B`).
-
----
-
-## Why `tessera`?
-
-Standard ML runtimes (`PyTorch`, `burn`, `candle`) rely on dynamic heap allocators and runtime reference counting, while embedded inference engines (`TFLite Micro`) strip out backpropagation entirely. `tessera` brings deterministic, bounded-memory training to bare-metal, WASM, and strict-RAM environments:
-
-1. **`#![no_std]` Zero-Heap Guarantee (`0` `alloc` Linkage):**
-   The core crate compiles without `std` or `alloc`, proving by construction—and verifying in CI via a custom `#[global_allocator]` harness—that `train_step()` performs `0` heap allocations.
-2. **Interval-Colored Dynamic Storage Allocation (DSA):**
-   Computes exact tensor birth and death steps $[t_{\text{birth}}, t_{\text{death}}]$ across the forward + backward tape and packs ephemeral buffers into overlapping aligned offsets, cutting peak scratch RAM by 50–70% compared to linear bump allocation.
-3. **Hard RAM-Budget Activation Checkpointing (`--budget B`):**
-   When full activation storage exceeds a caller-defined byte cap (e.g., `16 KB`), a dynamic-programming rematerialization solver selects optimal checkpoint boundaries—discarding intermediate activations during forward and recomputing them just-in-time during backpropagation to stay strictly under the byte ceiling.
-4. **Mixed-Precision Slab Views (`FP32` / `BF16` / `INT8`):**
-   Packs forward activations as `BF16` or per-tensor symmetric `INT8` alongside `FP32` master weights and gradient accumulators to halve or quarter scratch slab width without sacrificing convergence.
-5. **Closed-Loop Ecosystem Integration (`kuro` & `sluice`):**
-   Compiles cleanly to `wasm32-unknown-unknown` for step-by-step linear memory forensics inside `kuro`, while exporting its recomputation-vs-storage cost model to `sluice` for NVMe swap arbitration.
-
----
-
-## System Pipeline
-
-```text
-  [ Static Model Graph Definition (Ops, Shapes & Byte Budget B) ]
-                                 │
-                                 ▼
-        ┌─────────────────────────────────────────────────┐
-        │       Liveness & Interval Arena Planner         │
-        │  - Computes [birth_step, death_step] Lifetimes  │
-        │  - DP Checkpointing Solver (if > Budget B)      │
-        │  - Best-Fit Decreasing Aligned Offset Packer    │
-        └────────────────────────┬────────────────────────┘
-                                 │
-                                 ▼
-        ┌─────────────────────────────────────────────────┐
-        │        Caller-Supplied Arena (&mut [u8])        │
-        │  [ Persistent Weights | Optim State | Scratch ] │
-        └────────────────────────┬────────────────────────┘
-                                 │
-                                 ▼
-        ┌─────────────────────────────────────────────────┐
-        │     Zero-Alloc Forward / Backward Tape Loop     │
-        │  - FP32 / BF16 / INT8 Numerical Kernels         │
-        │  - In-Place SGD / AdamW Parameter Updates       │
-        └─────────────────────────────────────────────────┘
+```
+            tessera-plan (std, runs once)                         tessera (no_std, every step)
+ MLP ─▶ graph ─▶ backward ops ─▶ lifetimes ─▶ packing ─▶ Plan ─▶ train_step(plan, &mut [u8]) ─▶ loss
+                                     │            ▲                │
+                                     └─ budget? ──┴─ drop and      └─ kernels: matmul, bias, relu, mse,
+                                        recompute activations         their gradients, SGD
 ```
 
----
+**Status.** The plan format, graph builder, plan assembly, bump allocator (the baseline), traces, toy data, CLI,
+tests, CI and the slab visualizer are complete. The interesting parts are being written by hand as a learning project:
+the backward pass, liveness, best-fit packing, checkpointing, the arena views, the kernels, the interpreter and
+bfloat16. Until they exist, `tessera` names the piece it is waiting for and the visualizer shows a bundled sample.
 
-## Repository Structure
+| Part | State |
+|---|---|
+| Plan format, graph, assembly, bump allocator, traces, CLI, visualizer, tests, CI | complete |
+| Reverse-mode autograd tape (`tessera-plan/src/tape.rs`) | in progress |
+| Liveness and best-fit packing (`liveness.rs`, `pack.rs`) | in progress |
+| Budgeted checkpointing (`checkpoint.rs`) | in progress |
+| Arena views, kernels, interpreter (`tessera/src/arena.rs`, `kernels.rs`, `exec.rs`) | in progress |
+| bfloat16 activations (`tessera/src/bf16.rs`) | in progress |
 
-```text
-tessera/
-├── Cargo.toml                  # `#![no_std]` core crate + std CLI & visualizer binary
-├── src/
-│   ├── lib.rs                  # Public `#![no_std]` engine API & error types
-│   ├── arena.rs                # Aligned byte-slice partitioning & non-owning tensor views
-│   ├── graph.rs                # Fixed-capacity static computation graph & op tape
-│   ├── planner.rs              # Liveness analyzer & Best-Fit Decreasing DSA interval packer
-│   ├── checkpoint.rs           # DP activation checkpointing (rematerialization) solver
-│   ├── kernels.rs              # Forward & reverse-mode kernels (MatMul, Norm, Loss)
-│   ├── optim.rs                # Zero-allocation SGD & AdamW optimizer updates
-│   └── svg_map.rs              # 2D Space-Time memory packing SVG & JSON trace emitter
-├── tests/
-│   ├── finite_diff.rs          # Central finite-difference numerical gradient verification
-│   ├── arena_bounds.rs         # Custom `#[global_allocator]` 0-byte allocation proof
-│   └── budget_checkpoint.rs    # Convergence & peak-byte enforcement under tight RAM caps
-└── web/                        # Interactive 2D Space-Time Memory Slab Visualizer
-```
+## Prior art
 
----
+The idea of moving automatic differentiation to compile time and planning memory statically comes from MIT's Tiny
+Training Engine ("On-Device Training Under 256KB Memory", Lin et al., NeurIPS 2022), written in C on TVM. In Rust, the
+crates that run on microcontrollers are inference-only (`embedded-nn`, MicroFlow) or train with heap allocation; no
+`no_std`, allocator-free training engine with a byte budget appears to exist. tessera is that engine, built to be
+small enough to read.
 
-## Local Development Setup
+## Guarantees
 
-### Prerequisites
-* **Rust 1.78+** (via `rustup`, including `wasm32-unknown-unknown` target for WASM builds)
-* **Node.js 20+** (optional, for the `web/` Space-Time Memory Slab Visualizer)
+| Guarantee | How it is checked |
+|---|---|
+| The runtime cannot allocate | `#![no_std]`, no `alloc`; CI builds it for `thumbv7em-none-eabihf` and `wasm32-unknown-unknown`; a test greps its source for `std` and `alloc` |
+| A training step allocates nothing | a counting global allocator observes ten steps |
+| Packing changes bytes, never results | the bump-allocated and packed plans train to bit-identical parameters |
+| Packing pays | at least 50% less scratch than bump allocation on a 4-layer MLP |
+| Checkpointing changes bytes, never results | a budgeted plan fits its budget and trains bit-identically |
+| Gradients are right | every kernel's gradient matches central finite differences |
 
-### 1. Clone & Verify `#![no_std]` Build
+## Quick start
+
 ```bash
-git clone [https://github.com/yunaxoxo/tessera.git](https://github.com/yunaxoxo/tessera.git)
-cd tessera
-cargo check --no-default-features
+cargo test                       # finished code passes; tests for unwritten pieces are ignored and named
+cargo test -- --ignored          # the to-do list
+cargo run -- plan                # once the planner exists: bump vs packed, as JSON
+cargo run -- train --out web/public/trace.json && (cd web && npm install && npm run dev)
 ```
 
-### 2. Run Gradient Verification & Zero-Allocation Tests
-```bash
-# Run finite-difference gradient checks, budget checkpointing & 0-alloc proofs
-cargo test --no-fail-fast
-```
+## Command line
 
-### 3. Generate 2D Space-Time Memory Slab Map & Launch Visualizer
-```bash
-# Emit JSON & SVG packing trace for a 4-layer MLP under a 16 KB RAM cap
-cargo run --features cli -- plan --layers 4 --budget 16384 --out trace.json
+`tessera plan` plans the step with bump allocation and with best-fit packing; `tessera train` plans with packing and
+trains on a toy regression task (`y = ½ sin Σx`). Both print a JSON trace to standard output or `--out FILE`; `train`
+also prints one `{"step", "loss"}` line per step to standard error. Exit codes: `0`, `1` an error (including an
+unwritten piece, named), `2` usage.
 
-# Launch interactive 2D Space-Time Slab Visualizer
-cd web && npm install && npm run dev
-```
+| Option | Default | Meaning |
+|---|---|---|
+| `--widths` | `8,64,64,64,1` | layer widths, input first |
+| `--batch` | 16 | rows per batch |
+| `--budget` | none | fit the whole arena in this many bytes, recomputing activations if needed |
+| `--lr`, `--steps`, `--seed` | 0.05, 300, 7 | training |
 
----
+## Layout
 
-## CI Verification Gates
+| Path | Holds |
+|---|---|
+| `tessera/` | the `no_std` runtime: `lib.rs` (plan format), `arena.rs`, `kernels.rs`, `exec.rs`, `bf16.rs` |
+| `tessera-plan/` | the planner and CLI: `graph.rs`, `tape.rs`, `liveness.rs`, `pack.rs`, `checkpoint.rs`, `plan.rs`, `trace.rs`, `data.rs`, `main.rs` |
+| `tessera-plan/tests/` | contract tests; those for unwritten pieces are `#[ignore]`d |
+| `web/` | the slab visualizer, reading `public/trace.json` or its sample |
 
-| Metric | Target |
-| :--- | :--- |
-| Heap allocations during `train_step()` | `0` bytes (`alloc_calls == 0`) |
-| Max relative gradient error vs. central finite diff (`FP32`) | $< 10^{-5}$ |
-| Scratch RAM reduction vs. linear bump allocator | $\ge 50\%$ on 4+ layer MLPs |
-| `train_step()` latency (4-layer MLP, batch 32) | $< 250\,\mu\text{s}$ |
+## Slab visualizer
 
----
+Every scratch tensor as a rectangle: across, the program steps it is alive; down, the bytes it occupies. Switch
+between "nothing reused" and "packed" on the same scale to see the saving, read the same tensors as a table, and
+follow the training loss.
 
 ## Author & License
 

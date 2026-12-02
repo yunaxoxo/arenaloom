@@ -1,0 +1,87 @@
+import { useEffect, useState } from "react";
+import sample from "./sample.json";
+import { SlabMap } from "./components/SlabMap";
+import { TensorTable } from "./components/TensorTable";
+import { LossCurve } from "./components/LossCurve";
+import type { Trace } from "./types";
+
+const kib = (b: number) => `${(b / 1024).toFixed(1)} KiB`;
+
+async function load(): Promise<Trace> {
+  try {
+    const r = await fetch("trace.json", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") ?? "").includes("json")) return (await r.json()) as Trace;
+  } catch {
+    // no trace next to the page
+  }
+  return sample as unknown as Trace;
+}
+
+export function App() {
+  const [trace, setTrace] = useState<Trace | null>(null);
+  const [which, setWhich] = useState(0);
+  const [focus, setFocus] = useState<string | null>(null);
+
+  useEffect(() => {
+    load().then((t) => {
+      setTrace(t);
+      setWhich(t.plans.length - 1);
+    });
+  }, []);
+
+  if (!trace) return <main className="shell" aria-busy="true" />;
+  const plan = trace.plans[which]!;
+  const saved = 1 - plan.scratch_bytes / plan.bump_scratch_bytes;
+
+  return (
+    <main className="shell">
+      <header className="top">
+        <h1><img className="mark" src="./favicon.svg" alt="" width={22} height={22} />tessera <span>arena</span></h1>
+        <p className="source" role="status">
+          {trace.source === "sample" ? <>Sample data · run <code>tessera train --out web/public/trace.json</code> for yours</> : "Your trace"}
+        </p>
+      </header>
+      <p className="lede">
+        An MLP of widths {trace.mlp.widths.join(" → ")}, batch {trace.mlp.batch}: one training step is {plan.program.length} ops in{" "}
+        <strong>{kib(plan.arena_bytes)}</strong> of caller-owned memory, allocated nothing at run time.
+      </p>
+
+      <dl className="figures">
+        <div><dt>Weights, inputs, loss</dt><dd>{kib(plan.persistent_bytes)}</dd></div>
+        <div><dt>Scratch, nothing reused</dt><dd>{kib(plan.bump_scratch_bytes)}</dd></div>
+        <div><dt>Scratch, packed</dt><dd>{kib(plan.scratch_bytes)}</dd></div>
+        <div><dt>Saved by packing</dt><dd>{Math.round(saved * 100)}%</dd></div>
+        {trace.budget_bytes !== null && <div><dt>Budget</dt><dd>{kib(trace.budget_bytes)}</dd></div>}
+      </dl>
+
+      <section aria-labelledby="map-h">
+        <div className="map-head">
+          <h2 id="map-h">Scratch over the step</h2>
+          <fieldset className="pick">
+            <legend className="sr">Placement</legend>
+            {trace.plans.map((p, i) => (
+              <label key={p.packer}>
+                <input type="radio" name="packer" checked={i === which} onChange={() => setWhich(i)} />
+                {p.packer === "bump" ? "Nothing reused" : "Packed"}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <SlabMap plan={plan} focus={focus} onFocus={setFocus} />
+      </section>
+
+      <div className="pair">
+        <section aria-labelledby="t-h">
+          <h2 id="t-h">Scratch tensors</h2>
+          <TensorTable plan={plan} focus={focus} onFocus={setFocus} />
+        </section>
+        {trace.losses.length > 0 && (
+          <section aria-labelledby="l-h">
+            <h2 id="l-h">Loss</h2>
+            <LossCurve losses={trace.losses} />
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
