@@ -29,6 +29,14 @@ export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: stri
             <text className="axis" x={PAD.left - 8} y={sy(k * 1024) + 4} textAnchor="end">{k} KiB</text>
           </g>
         ))}
+        {plan.scratch_bytes < top && (
+          <g className="reclaimed">
+            <rect x={PAD.left} y={sy(plan.scratch_bytes)} width={W - PAD.left - PAD.right} height={sy(top) - sy(plan.scratch_bytes)} />
+            <text x={(PAD.left + W - PAD.right) / 2} y={(sy(plan.scratch_bytes) + sy(top)) / 2} textAnchor="middle">
+              reclaimed by packing: {((top - plan.scratch_bytes) / 1024).toFixed(1)} KiB
+            </text>
+          </g>
+        )}
         <line className="used" x1={PAD.left} x2={W - PAD.right} y1={sy(plan.scratch_bytes)} y2={sy(plan.scratch_bytes)} />
         {scratch.map((t) => {
           const iv = t.interval!;
@@ -44,6 +52,7 @@ export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: stri
               height={Math.max(1, sy(t.bytes) - sy(0) - 1)}
               onMouseEnter={() => onFocus(t.name)}
               onMouseLeave={() => onFocus(null)}
+              onClick={() => onFocus(focus === t.name ? null : t.name)}
             >
               <title>{`${t.name}: ${t.rows}×${t.cols}, ${t.bytes} B, steps ${iv.birth}–${iv.death}`}</title>
             </rect>

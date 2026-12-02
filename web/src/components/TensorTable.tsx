@@ -12,12 +12,21 @@ export function TensorTable({ plan, focus, onFocus }: { plan: PlanTrace; focus: 
             <th scope="col">shape</th>
             <th scope="col">offset</th>
             <th scope="col">bytes</th>
-            <th scope="col">alive</th>
+            <th scope="col">live steps</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((t) => (
-            <tr key={t.name} data-focus={focus === t.name || undefined} onMouseEnter={() => onFocus(t.name)} onMouseLeave={() => onFocus(null)}>
+            <tr
+              key={t.name}
+              data-focus={focus === t.name || undefined}
+              tabIndex={0}
+              aria-selected={focus === t.name}
+              onMouseEnter={() => onFocus(t.name)}
+              onMouseLeave={() => onFocus(null)}
+              onFocus={() => onFocus(t.name)}
+              onClick={() => onFocus(focus === t.name ? null : t.name)}
+            >
               <th scope="row"><span className="swatch" data-kind={t.kind} />{t.name}</th>
               <td className="num">{t.rows}×{t.cols}</td>
               <td className="num">+{t.offset - plan.persistent_bytes}</td>

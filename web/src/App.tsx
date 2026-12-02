@@ -47,10 +47,10 @@ export function App() {
       </p>
 
       <dl className="figures">
+        <div data-lead><dt>Saved by packing</dt><dd>{Math.round(saved * 100)}%</dd></div>
         <div><dt>Weights, inputs, loss</dt><dd>{kib(plan.persistent_bytes)}</dd></div>
         <div><dt>Scratch, nothing reused</dt><dd>{kib(plan.bump_scratch_bytes)}</dd></div>
         <div><dt>Scratch, packed</dt><dd>{kib(plan.scratch_bytes)}</dd></div>
-        <div><dt>Saved by packing</dt><dd>{Math.round(saved * 100)}%</dd></div>
         {trace.budget_bytes !== null && <div><dt>Budget</dt><dd>{kib(trace.budget_bytes)}</dd></div>}
       </dl>
 
@@ -72,7 +72,7 @@ export function App() {
 
       <div className="pair">
         <section aria-labelledby="t-h">
-          <h2 id="t-h">Scratch tensors</h2>
+          <h2 id="t-h">Scratch tensors <span className="count">{plan.tensors.filter((t) => t.interval).length} of {plan.tensors.length} tensors</span></h2>
           <TensorTable plan={plan} focus={focus} onFocus={setFocus} />
         </section>
         {trace.losses.length > 0 && (

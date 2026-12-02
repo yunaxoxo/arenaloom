@@ -85,8 +85,8 @@ unwritten piece, named), `2` usage.
 ## Slab visualizer
 
 Every scratch tensor as a rectangle: across, the program steps it is alive; down, the bytes it occupies. Switch
-between "nothing reused" and "packed" on the same scale to see the saving, read the same tensors as a table, and
-follow the training loss.
+between "nothing reused" and "packed" on the same scale, where the band packing reclaimed is marked; read the same
+tensors as a table (hover, tap or tab to a row and its rectangle lights up); and follow the training loss.
 
 ## Author & License
 
