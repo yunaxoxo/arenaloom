@@ -9,7 +9,7 @@ const PAD = { left: 64, right: 12, top: 8, bottom: 28 };
  */
 export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: string | null; onFocus: (n: string | null) => void }) {
   const [box, W] = useWidth<HTMLElement>(960);
-  const H = Math.round(Math.min(360, Math.max(240, W * 0.45)));
+  const H = Math.round(Math.min(380, Math.max(320, W * 0.45)));
   const scratch = plan.tensors.filter((t) => t.interval);
   const steps = plan.program.length;
   const top = plan.bump_scratch_bytes; // same vertical scale for both placements, so the saving is visible

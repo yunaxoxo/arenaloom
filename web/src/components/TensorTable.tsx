@@ -12,7 +12,7 @@ export function TensorTable({ plan, focus, onFocus }: { plan: PlanTrace; focus: 
             <th scope="col">shape</th>
             <th scope="col">offset</th>
             <th scope="col">bytes</th>
-            <th scope="col">live steps</th>
+            <th scope="col">steps</th>
           </tr>
         </thead>
         <tbody>

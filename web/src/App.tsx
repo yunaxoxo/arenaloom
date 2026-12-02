@@ -35,28 +35,37 @@ export function App() {
 
   if (!trace) return <main className="shell" aria-busy="true" />;
   const plan = trace.plans[which]!;
-  const saved = 1 - plan.scratch_bytes / plan.bump_scratch_bytes;
+  const packed = trace.plans.at(-1)!; // the headline is always the packed plan's saving, whichever view is shown
+  const saved = 1 - packed.scratch_bytes / packed.bump_scratch_bytes;
 
   return (
     <main className="shell">
       <header className="top">
-        <h1><img className="mark" src="./favicon.svg" alt="" width={22} height={22} />tessera <span>arena</span></h1>
+        <h1><img className="mark" src="./favicon.svg" alt="" />tessera <span>arena</span></h1>
         <p className="source" role="status">
           {trace.source === "sample" ? <>Sample data · run <code>tessera train --out web/public/trace.json</code> for yours</> : "Your trace"}
         </p>
       </header>
+      <div className="poster">
+        <p className="saving">
+          Packing cuts scratch memory by <strong>{Math.round(saved * 100)}%</strong>.
+          <span>Tensors that are never alive together share the same bytes.</span>
+        </p>
+        <div>
       <p className="lede">
-        An MLP of widths {trace.mlp.widths.join(" → ")}, batch {trace.mlp.batch}: one training step is {plan.program.length} ops in{" "}
-        <strong>{kib(plan.arena_bytes)}</strong> of caller-owned memory, allocated nothing at run time.
+        An MLP of widths {trace.mlp.widths.join(" → ")}, batch {trace.mlp.batch}: one training step is {packed.program.length} ops in{" "}
+        <strong>{kib(packed.arena_bytes)}</strong> of caller-owned memory, allocated nothing at run time.
       </p>
 
       <dl className="figures">
         <div data-lead><dt>Saved by packing</dt><dd>{Math.round(saved * 100)}%</dd></div>
-        <div><dt>Weights, inputs, loss</dt><dd>{kib(plan.persistent_bytes)}</dd></div>
-        <div><dt>Scratch, nothing reused</dt><dd>{kib(plan.bump_scratch_bytes)}</dd></div>
-        <div><dt>Scratch, packed</dt><dd>{kib(plan.scratch_bytes)}</dd></div>
+        <div><dt>Weights, inputs, loss</dt><dd>{kib(packed.persistent_bytes)}</dd></div>
+        <div><dt>Scratch, nothing reused</dt><dd>{kib(packed.bump_scratch_bytes)}</dd></div>
+        <div><dt>Scratch, packed</dt><dd>{kib(packed.scratch_bytes)}</dd></div>
         {trace.budget_bytes !== null && <div><dt>Budget</dt><dd>{kib(trace.budget_bytes)}</dd></div>}
       </dl>
+        </div>
+      </div>
 
       <div className="workspace">
         <div className="map-area">
@@ -87,7 +96,7 @@ export function App() {
           <h2 id="t-h">
             Scratch tensors{" "}
             <span className="count">
-              {plan.tensors.filter((t) => t.interval).length} of {plan.tensors.length}
+              {plan.tensors.filter((t) => t.interval).length} of {plan.tensors.length}. The other {plan.tensors.filter((t) => !t.interval).length} (weights, inputs, loss) stay for the whole step.
             </span>
           </h2>
           <TensorTable plan={plan} focus={focus} onFocus={setFocus} />
