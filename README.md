@@ -84,7 +84,7 @@ unwritten piece, named), `2` usage.
 
 ## Slab visualizer
 
-Every scratch tensor as a rectangle: across, the program steps it is alive; down, the bytes it occupies. Switch
+The headline states the packed plan's saving. Below it, every scratch tensor as a rectangle: across, the program steps it is alive; down, the bytes it occupies. Switch
 between "nothing reused" and "packed" on the same scale, where the band packing reclaimed is marked; read the same
 tensors in a list beside the map (hover, tap, tab or arrow through it and the rectangle lights up), with the selected
 tensor explained: what it is, its shape, offset and lifetime, and how many other tensors reuse its bytes; and follow
