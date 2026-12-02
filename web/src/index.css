@@ -3,16 +3,16 @@
 
 :root {
   color-scheme: light;
-  --ground: #f3f1ec;
-  --sheet: #fbfaf8;
-  --rule: #ddd8cd;
-  --ink: #1f1d1a;
-  --meta: #4f4a42; /* 7.9:1 on ground */
-  --muted: #6b655b; /* 5.1:1 on ground */
+  --ground: #e9ecec; /* cool stone: the mosaic's bed */
+  --sheet: #f7f8f8;
+  --rule: #d3d8d9;
+  --ink: #1b1f21;
+  --meta: #454c50; /* 7.4:1 on ground */
+  --muted: #5d666b; /* 4.9:1 on ground */
   --activation: #b4532a;
   --grad: #2f6f73;
   --recomputed: #c99a2e;
-  --other: #8a8478;
+  --other: #7f878b;
   --sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --mono: "Space Mono", ui-monospace, Menlo, monospace;
   --gutter: clamp(16px, 3vw, 40px);
@@ -24,7 +24,7 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 400 0.9375
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.shell { max-width: 1120px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 28px; }
+.shell { max-width: 1440px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 28px; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px;
   border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
 h1 { margin: 0; font-size: 1.375rem; font-weight: 600; }
@@ -47,7 +47,7 @@ h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
 .slab svg, .loss svg { width: 100%; height: auto; display: block; }
 .grid { stroke: var(--rule); }
 .used { stroke: var(--ink); stroke-dasharray: 4 3; }
-.axis { fill: var(--muted); font: 11px var(--mono); }
+.axis { fill: var(--meta); font: 13px var(--mono); }
 rect[data-kind="activation"], .swatch[data-kind="activation"] { fill: var(--activation); background: var(--activation); }
 rect[data-kind="grad"], .swatch[data-kind="grad"] { fill: var(--grad); background: var(--grad); }
 rect[data-kind="recomputed"], .swatch[data-kind="recomputed"] { fill: var(--recomputed); background: var(--recomputed); }
@@ -78,10 +78,31 @@ code { font: 0.8125rem var(--mono); padding: 2px 4px; border: 1px solid var(--ru
 .mark { display: inline-block; width: 22px; height: 22px; margin-right: 10px; vertical-align: -4px; border-radius: 5px; }
 
 .reclaimed rect { fill: var(--ground); stroke: var(--rule); stroke-dasharray: 3 3; }
-.reclaimed text { fill: var(--meta); font: 12px var(--sans); }
+.reclaimed text { fill: var(--meta); font: 15px var(--sans); }
 rect[data-kind] { cursor: pointer; }
 tbody tr { cursor: pointer; }
 tbody tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .figures div[data-lead] dd { color: var(--activation); font-size: 2rem; }
-.count { color: var(--muted); font-weight: 400; margin-left: 8px; font-family: var(--mono); font-size: 0.75rem; }
+.count { color: var(--muted); font-weight: 400; margin-left: 8px; font-family: var(--mono); font-size: 0.8125rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The slab map is the page; the tensor list is a drawer beside it */
+.lede, .figures { max-width: 60rem; }
+.workspace { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1100px) { .workspace { grid-template-columns: minmax(0, 1fr) 360px; } }
+.drawer { display: grid; gap: 12px; position: sticky; top: 16px; }
+.drawer h2 { margin: 8px 0 0; }
+.drawer .table-scroll { max-height: 360px; }
+.tensor-detail, .detail-empty { margin: 0; padding: 16px; border: 1px solid var(--rule); background: var(--sheet); }
+.detail-empty { color: var(--meta); }
+.t-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.25rem; font-weight: 600; }
+.t-what { margin: 4px 0 12px; color: var(--meta); }
+.t-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; margin: 0; }
+.t-facts dt { color: var(--meta); font-size: 0.8125rem; }
+.t-facts dd { margin: 0; }
+.t-share { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+p, dd, li { text-wrap: pretty; }
+.map-area { display: grid; gap: 24px; }
+.loss-area h2 { margin-top: 0; }
+/* Below the two-column layout the drawer follows the map it explains; the loss goes last */
+@media (max-width: 1099px) { .map-area { display: contents; } .loss-area { order: 2; } }

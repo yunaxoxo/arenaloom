@@ -23,9 +23,16 @@ export function TensorTable({ plan, focus, onFocus }: { plan: PlanTrace; focus: 
               tabIndex={0}
               aria-selected={focus === t.name}
               onMouseEnter={() => onFocus(t.name)}
-              onMouseLeave={() => onFocus(null)}
               onFocus={() => onFocus(t.name)}
               onClick={() => onFocus(focus === t.name ? null : t.name)}
+              onKeyDown={(e) => {
+                // Arrow keys walk the list; the map follows.
+                const next = e.key === "ArrowDown" ? e.currentTarget.nextElementSibling : e.key === "ArrowUp" ? e.currentTarget.previousElementSibling : null;
+                if (next instanceof HTMLElement) {
+                  e.preventDefault();
+                  next.focus();
+                }
+              }}
             >
               <th scope="row"><span className="swatch" data-kind={t.kind} />{t.name}</th>
               <td className="num">{t.rows}×{t.cols}</td>

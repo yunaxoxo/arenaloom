@@ -1,7 +1,6 @@
 import type { PlanTrace } from "../types";
+import { useWidth } from "../useWidth";
 
-const W = 960;
-const H = 360;
 const PAD = { left: 64, right: 12, top: 8, bottom: 28 };
 
 /**
@@ -9,6 +8,8 @@ const PAD = { left: 64, right: 12, top: 8, bottom: 28 };
  * occupies. Packing is visible as rectangles stacked into the same rows once their owners have died.
  */
 export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: string | null; onFocus: (n: string | null) => void }) {
+  const [box, W] = useWidth<HTMLElement>(960);
+  const H = Math.round(Math.min(360, Math.max(240, W * 0.45)));
   const scratch = plan.tensors.filter((t) => t.interval);
   const steps = plan.program.length;
   const top = plan.bump_scratch_bytes; // same vertical scale for both placements, so the saving is visible
@@ -21,7 +22,7 @@ export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: stri
   const ticks = Array.from({ length: Math.floor(topKib / step) + 1 }, (_, i) => i * step);
 
   return (
-    <figure className="slab">
+    <figure className="slab" ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${scratch.length} scratch tensors over ${steps} steps in ${(plan.scratch_bytes / 1024).toFixed(1)} KiB`}>
         {ticks.map((k) => (
           <g key={k}>
@@ -51,7 +52,6 @@ export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: stri
               width={Math.max(2, sx(iv.death + 1) - sx(iv.birth) - 1)}
               height={Math.max(1, sy(t.bytes) - sy(0) - 1)}
               onMouseEnter={() => onFocus(t.name)}
-              onMouseLeave={() => onFocus(null)}
               onClick={() => onFocus(focus === t.name ? null : t.name)}
             >
               <title>{`${t.name}: ${t.rows}×${t.cols}, ${t.bytes} B, steps ${iv.birth}–${iv.death}`}</title>
@@ -64,7 +64,7 @@ export function SlabMap({ plan, focus, onFocus }: { plan: PlanTrace; focus: stri
       <figcaption>
         <span className="key" data-k="activation">activation</span>
         <span className="key" data-k="grad">gradient</span>
-        <span className="key" data-k="recomputed">recomputed</span>
+        {scratch.some((t) => t.kind === "recomputed") && <span className="key" data-k="recomputed">recomputed</span>}
         <span className="note">The line marks the end of the scratch region; the scale is the unpacked size.</span>
       </figcaption>
     </figure>

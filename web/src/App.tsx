@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import sample from "./sample.json";
 import { SlabMap } from "./components/SlabMap";
+import { TensorDetail } from "./components/TensorDetail";
 import { TensorTable } from "./components/TensorTable";
 import { LossCurve } from "./components/LossCurve";
 import type { Trace } from "./types";
@@ -25,6 +26,9 @@ export function App() {
   useEffect(() => {
     load().then((t) => {
       setTrace(t);
+      // Open with the biggest scratch tensor selected, so the drawer explains something from the first look.
+      const scratch = t.plans.at(-1)!.tensors.filter((x) => x.interval);
+      setFocus(scratch.reduce((a, b) => (b.bytes > a.bytes ? b : a), scratch[0]!)?.name ?? null);
       setWhich(t.plans.length - 1);
     });
   }, []);
@@ -54,33 +58,40 @@ export function App() {
         {trace.budget_bytes !== null && <div><dt>Budget</dt><dd>{kib(trace.budget_bytes)}</dd></div>}
       </dl>
 
-      <section aria-labelledby="map-h">
-        <div className="map-head">
-          <h2 id="map-h">Scratch over the step</h2>
-          <fieldset className="pick">
-            <legend className="sr">Placement</legend>
-            {trace.plans.map((p, i) => (
-              <label key={p.packer}>
-                <input type="radio" name="packer" checked={i === which} onChange={() => setWhich(i)} />
-                {p.packer === "bump" ? "Nothing reused" : "Packed"}
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        <SlabMap plan={plan} focus={focus} onFocus={setFocus} />
-      </section>
-
-      <div className="pair">
-        <section aria-labelledby="t-h">
-          <h2 id="t-h">Scratch tensors <span className="count">{plan.tensors.filter((t) => t.interval).length} of {plan.tensors.length} tensors</span></h2>
-          <TensorTable plan={plan} focus={focus} onFocus={setFocus} />
-        </section>
-        {trace.losses.length > 0 && (
-          <section aria-labelledby="l-h">
-            <h2 id="l-h">Loss</h2>
-            <LossCurve losses={trace.losses} />
+      <div className="workspace">
+        <div className="map-area">
+          <section aria-labelledby="map-h">
+            <div className="map-head">
+              <h2 id="map-h">Scratch over one training step</h2>
+              <fieldset className="pick">
+                <legend className="sr">Placement</legend>
+                {trace.plans.map((p, i) => (
+                  <label key={p.packer}>
+                    <input type="radio" name="packer" checked={i === which} onChange={() => setWhich(i)} />
+                    {p.packer === "bump" ? "Nothing reused" : "Packed"}
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+            <SlabMap plan={plan} focus={focus} onFocus={setFocus} />
           </section>
-        )}
+          {trace.losses.length > 0 && (
+            <section aria-labelledby="l-h" className="loss-area">
+              <h2 id="l-h">Loss over {trace.losses.length} training steps</h2>
+              <LossCurve losses={trace.losses} />
+            </section>
+          )}
+        </div>
+        <aside className="drawer" aria-labelledby="t-h">
+          <TensorDetail plan={plan} name={focus} />
+          <h2 id="t-h">
+            Scratch tensors{" "}
+            <span className="count">
+              {plan.tensors.filter((t) => t.interval).length} of {plan.tensors.length}
+            </span>
+          </h2>
+          <TensorTable plan={plan} focus={focus} onFocus={setFocus} />
+        </aside>
       </div>
     </main>
   );
