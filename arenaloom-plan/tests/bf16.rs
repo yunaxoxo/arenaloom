@@ -1,6 +1,6 @@
-//! bfloat16 (tessera/src/bf16.rs).
+//! bfloat16 (arenaloom/src/bf16.rs).
 
-use tessera::bf16::{from_f32, to_f32};
+use arenaloom::bf16::{from_f32, to_f32};
 
 #[test]
 #[ignore = "stub: bf16"]

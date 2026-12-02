@@ -1,7 +1,7 @@
-//! # tessera: execute a statically planned training step in a caller's byte slice
+//! # arenaloom: execute a statically planned training step in a caller's byte slice
 //!
 //! `#![no_std]` with no `alloc`: this crate cannot allocate, by construction.
-//! A [`Plan`] (made by the `tessera-plan` crate, or baked into a binary)
+//! A [`Plan`] (made by the `arenaloom-plan` crate, or baked into a binary)
 //! says where every tensor lives in the arena and which ops to run; the
 //! runtime only executes it.
 //!

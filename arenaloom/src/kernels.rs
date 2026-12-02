@@ -5,7 +5,7 @@
 //! specification gives each kernel's definition; derive the backward ones on
 //! paper first and check them against finite differences.
 //!
-//! Acceptance tests: `tessera-plan/tests/kernels.rs`.
+//! Acceptance tests: `arenaloom-plan/tests/kernels.rs`.
 
 // TODO(you): delete once every stub here is implemented.
 #![allow(unused_variables, dead_code)]

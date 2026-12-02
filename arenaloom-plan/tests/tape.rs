@@ -1,8 +1,8 @@
 //! The autograd tape (src/tape.rs).
 
-use tessera::Op;
-use tessera_plan::graph::{Kind, Mlp, mlp};
-use tessera_plan::tape::backward;
+use arenaloom::Op;
+use arenaloom_plan::graph::{Kind, Mlp, mlp};
+use arenaloom_plan::tape::backward;
 
 #[test]
 #[ignore = "stub: tape::backward"]

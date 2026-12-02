@@ -3,11 +3,11 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use tessera::arena::Arena;
-use tessera::exec::train_step;
-use tessera_plan::data::{Rng, aligned_arena, init_params, read_f32s, write_batch};
-use tessera_plan::graph::Mlp;
-use tessera_plan::plan::{Options, Packer, PlanBuf, build};
+use arenaloom::arena::Arena;
+use arenaloom::exec::train_step;
+use arenaloom_plan::data::{Rng, aligned_arena, init_params, read_f32s, write_batch};
+use arenaloom_plan::graph::Mlp;
+use arenaloom_plan::plan::{Options, Packer, PlanBuf, build};
 
 /// Counts every allocation made by this test binary.
 struct Counting;

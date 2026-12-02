@@ -1,8 +1,8 @@
 # Two crates, one boundary:
-#   tessera       the #![no_std] runtime: no allocator, no std; it executes a plan over a caller's &mut [u8]
-#   tessera-plan  the std planner and CLI: graph, autograd tape, liveness, packing, checkpointing, traces
+#   arenaloom       the #![no_std] runtime: no allocator, no std; it executes a plan over a caller's &mut [u8]
+#   arenaloom-plan  the std planner and CLI: graph, autograd tape, liveness, packing, checkpointing, traces
 [workspace]
-members = ["tessera", "tessera-plan"]
+members = ["arenaloom", "arenaloom-plan"]
 resolver = "3"
 
 [profile.release]

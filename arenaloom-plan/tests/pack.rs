@@ -1,7 +1,7 @@
 //! Packing (src/pack.rs).
 
-use tessera_plan::liveness::Interval;
-use tessera_plan::pack::{best_fit, bump, peak_live_bytes};
+use arenaloom_plan::liveness::Interval;
+use arenaloom_plan::pack::{best_fit, bump, peak_live_bytes};
 
 fn iv(birth: usize, death: usize) -> Option<Interval> {
     Some(Interval { birth, death })

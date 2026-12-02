@@ -1,6 +1,6 @@
 //! Checkpoint choice (src/checkpoint.rs).
 
-use tessera_plan::checkpoint::{LayerCost, choose};
+use arenaloom_plan::checkpoint::{LayerCost, choose};
 
 fn layers(bytes: &[usize]) -> Vec<LayerCost> {
     bytes

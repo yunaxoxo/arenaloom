@@ -1,4 +1,4 @@
-//! # tessera-plan: turn a model into a [`tessera::Plan`]
+//! # arenaloom-plan: turn a model into a [`arenaloom::Plan`]
 //!
 //! | File            | Status                                                       |
 //! |-----------------|--------------------------------------------------------------|

@@ -5,7 +5,7 @@
 // TODO(you): delete once the stub is implemented.
 #![allow(unused_variables, dead_code)]
 
-use tessera::{Op, TensorId};
+use arenaloom::{Op, TensorId};
 
 use crate::graph::Graph;
 

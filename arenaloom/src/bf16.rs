@@ -4,7 +4,7 @@
 //! to 7 bits: the top 16 bits of an `f32`. Activations stored as bf16 halve
 //! their scratch bytes; weights and gradients stay `f32`.
 //!
-//! Acceptance tests: `tessera-plan/tests/bf16.rs`.
+//! Acceptance tests: `arenaloom-plan/tests/bf16.rs`.
 
 // TODO(you): delete once every stub here is implemented.
 #![allow(unused_variables, dead_code)]

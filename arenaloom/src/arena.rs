@@ -5,7 +5,7 @@
 //! safe Rust borrows (one `&mut [f32]` and two `&[f32]` out of one `&mut [u8]`)
 //! is the point of this module.
 //!
-//! Acceptance tests: `tessera-plan/tests/arena.rs`.
+//! Acceptance tests: `arenaloom-plan/tests/arena.rs`.
 
 // TODO(you): delete once every stub here is implemented.
 #![allow(unused_variables, dead_code)]

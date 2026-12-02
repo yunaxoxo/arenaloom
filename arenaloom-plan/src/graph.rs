@@ -6,8 +6,8 @@
 
 use std::ops::Range;
 
+use arenaloom::{Op, TensorId};
 use serde::Serialize;
-use tessera::{Op, TensorId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]

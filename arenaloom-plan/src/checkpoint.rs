@@ -5,7 +5,7 @@
 // TODO(you): delete once every stub here is implemented.
 #![allow(unused_variables, dead_code)]
 
-use tessera::Op;
+use arenaloom::Op;
 
 use crate::graph::Graph;
 

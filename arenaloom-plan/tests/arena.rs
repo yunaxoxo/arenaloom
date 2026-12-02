@@ -1,8 +1,8 @@
-//! Arena views (tessera/src/arena.rs).
+//! Arena views (arenaloom/src/arena.rs).
 
-use tessera::arena::Arena;
-use tessera::{DType, Error, TensorInfo};
-use tessera_plan::data::aligned_arena;
+use arenaloom::arena::Arena;
+use arenaloom::{DType, Error, TensorInfo};
+use arenaloom_plan::data::aligned_arena;
 
 fn t(offset: usize, rows: usize, cols: usize) -> TensorInfo {
     TensorInfo {

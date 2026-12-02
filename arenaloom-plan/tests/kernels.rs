@@ -1,6 +1,6 @@
-//! Kernels (tessera/src/kernels.rs): known values, then finite differences.
+//! Kernels (arenaloom/src/kernels.rs): known values, then finite differences.
 
-use tessera::kernels::*;
+use arenaloom::kernels::*;
 
 fn close(a: f32, b: f32, tol: f32) -> bool {
     (a - b).abs() <= tol * (1.0 + a.abs().max(b.abs()))

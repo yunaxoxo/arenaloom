@@ -4,7 +4,7 @@
 //! order, each aligned; then the scratch region, placed by the chosen packer.
 //! Gradients are scratch: each lives from its op to the `Sgd` that consumes it.
 
-use tessera::{ALIGN, DType, Op, Plan, TensorInfo};
+use arenaloom::{ALIGN, DType, Op, Plan, TensorInfo};
 
 use crate::checkpoint::{self, LayerCost};
 use crate::graph::{self, Graph, Kind, Mlp};

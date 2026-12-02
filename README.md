@@ -1,16 +1,16 @@
-# tessera
+# arenaloom
 
 **Plan a neural network's training step ahead of time; run it in a byte slice you own, with no allocator.**
 
-tessera splits training into two programs. The **planner** (`tessera-plan`, ordinary Rust) builds the computation
+arenaloom splits training into two programs. The **planner** (`arenaloom-plan`, ordinary Rust) builds the computation
 graph, derives the backward pass, works out when every intermediate tensor is born and dies, and packs tensors whose
 lifetimes do not overlap into the same bytes. Under a byte budget it also chooses which activations to drop and
-recompute during the backward pass. The **runtime** (`tessera`, `#![no_std]`, no `alloc`) only executes that plan:
+recompute during the backward pass. The **runtime** (`arenaloom`, `#![no_std]`, no `alloc`) only executes that plan:
 every activation, gradient and weight lives at a fixed offset in one `&mut [u8]` the caller provides, and a training
 step allocates nothing.
 
 ```
-            tessera-plan (std, runs once)                         tessera (no_std, every step)
+            arenaloom-plan (std, runs once)                         arenaloom (no_std, every step)
  MLP ─▶ graph ─▶ backward ops ─▶ lifetimes ─▶ packing ─▶ Plan ─▶ train_step(plan, &mut [u8]) ─▶ loss
                                      │            ▲                │
                                      └─ budget? ──┴─ drop and      └─ kernels: matmul, bias, relu, mse,
@@ -20,23 +20,23 @@ step allocates nothing.
 **Status.** The plan format, graph builder, plan assembly, bump allocator (the baseline), traces, toy data, CLI,
 tests, CI and the slab visualizer are complete. The interesting parts are being written by hand as a learning project:
 the backward pass, liveness, best-fit packing, checkpointing, the arena views, the kernels, the interpreter and
-bfloat16. Until they exist, `tessera` names the piece it is waiting for and the visualizer shows a bundled sample.
+bfloat16. Until they exist, `arenaloom` names the piece it is waiting for and the visualizer shows a bundled sample.
 
 | Part | State |
 |---|---|
 | Plan format, graph, assembly, bump allocator, traces, CLI, visualizer, tests, CI | complete |
-| Reverse-mode autograd tape (`tessera-plan/src/tape.rs`) | in progress |
+| Reverse-mode autograd tape (`arenaloom-plan/src/tape.rs`) | in progress |
 | Liveness and best-fit packing (`liveness.rs`, `pack.rs`) | in progress |
 | Budgeted checkpointing (`checkpoint.rs`) | in progress |
-| Arena views, kernels, interpreter (`tessera/src/arena.rs`, `kernels.rs`, `exec.rs`) | in progress |
-| bfloat16 activations (`tessera/src/bf16.rs`) | in progress |
+| Arena views, kernels, interpreter (`arenaloom/src/arena.rs`, `kernels.rs`, `exec.rs`) | in progress |
+| bfloat16 activations (`arenaloom/src/bf16.rs`) | in progress |
 
 ## Prior art
 
 The idea of moving automatic differentiation to compile time and planning memory statically comes from MIT's Tiny
 Training Engine ("On-Device Training Under 256KB Memory", Lin et al., NeurIPS 2022), written in C on TVM. In Rust, the
 crates that run on microcontrollers are inference-only (`embedded-nn`, MicroFlow) or train with heap allocation; no
-`no_std`, allocator-free training engine with a byte budget appears to exist. tessera is that engine, built to be
+`no_std`, allocator-free training engine with a byte budget appears to exist. arenaloom is that engine, built to be
 small enough to read.
 
 ## Guarantees
@@ -61,7 +61,7 @@ cargo run -- train --out web/public/trace.json && (cd web && npm install && npm 
 
 ## Command line
 
-`tessera plan` plans the step with bump allocation and with best-fit packing; `tessera train` plans with packing and
+`arenaloom plan` plans the step with bump allocation and with best-fit packing; `arenaloom train` plans with packing and
 trains on a toy regression task (`y = ½ sin Σx`). Both print a JSON trace to standard output or `--out FILE`; `train`
 also prints one `{"step", "loss"}` line per step to standard error. Exit codes: `0`, `1` an error (including an
 unwritten piece, named), `2` usage.
@@ -77,9 +77,9 @@ unwritten piece, named), `2` usage.
 
 | Path | Holds |
 |---|---|
-| `tessera/` | the `no_std` runtime: `lib.rs` (plan format), `arena.rs`, `kernels.rs`, `exec.rs`, `bf16.rs` |
-| `tessera-plan/` | the planner and CLI: `graph.rs`, `tape.rs`, `liveness.rs`, `pack.rs`, `checkpoint.rs`, `plan.rs`, `trace.rs`, `data.rs`, `main.rs` |
-| `tessera-plan/tests/` | contract tests; those for unwritten pieces are `#[ignore]`d |
+| `arenaloom/` | the `no_std` runtime: `lib.rs` (plan format), `arena.rs`, `kernels.rs`, `exec.rs`, `bf16.rs` |
+| `arenaloom-plan/` | the planner and CLI: `graph.rs`, `tape.rs`, `liveness.rs`, `pack.rs`, `checkpoint.rs`, `plan.rs`, `trace.rs`, `data.rs`, `main.rs` |
+| `arenaloom-plan/tests/` | contract tests; those for unwritten pieces are `#[ignore]`d |
 | `web/` | the slab visualizer, reading `public/trace.json` or its sample |
 
 ## Slab visualizer

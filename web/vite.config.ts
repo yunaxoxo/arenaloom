@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The page reads `trace.json` next to it (write one with `tessera train --out web/public/trace.json`)
+// The page reads `trace.json` next to it (write one with `arenaloom train --out web/public/trace.json`)
 // and falls back to its bundled sample. No server: `npm run dev`, or open the built `dist/` with `npm run preview`.
 export default defineConfig({
   plugins: [react()],

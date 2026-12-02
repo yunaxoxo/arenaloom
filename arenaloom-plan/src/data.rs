@@ -3,7 +3,7 @@
 //! The task: `y = sin(Σx) · 0.5` per output, `x` uniform in [-1, 1]. Small, smooth,
 //! and learnable by a two-layer MLP in a few hundred steps.
 
-use tessera::TensorInfo;
+use arenaloom::TensorInfo;
 
 use crate::graph::Kind;
 use crate::plan::PlanBuf;
@@ -28,8 +28,8 @@ impl Rng {
 
 /// A 16-aligned byte buffer of `len` bytes, without unsafe: over-allocate and slice.
 pub fn aligned_arena(len: usize) -> (Vec<u8>, usize) {
-    let buf = vec![0u8; len + tessera::ALIGN];
-    let start = buf.as_ptr().align_offset(tessera::ALIGN);
+    let buf = vec![0u8; len + arenaloom::ALIGN];
+    let start = buf.as_ptr().align_offset(arenaloom::ALIGN);
     (buf, start)
 }
 

@@ -1,7 +1,7 @@
 //! The MLP graph and the runtime's no_std promise (finished code).
 
-use tessera::Op;
-use tessera_plan::graph::{Kind, Mlp, mlp};
+use arenaloom::Op;
+use arenaloom_plan::graph::{Kind, Mlp, mlp};
 
 #[test]
 fn a_two_layer_mlp_has_the_expected_ops_and_shapes() {
@@ -40,7 +40,7 @@ fn every_op_reads_what_was_written_before_it() {
 
 #[test]
 fn the_runtime_names_neither_std_nor_alloc() {
-    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../tessera/src");
+    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../arenaloom/src");
     for entry in std::fs::read_dir(src).unwrap() {
         let path = entry.unwrap().path();
         let text = std::fs::read_to_string(&path).unwrap();

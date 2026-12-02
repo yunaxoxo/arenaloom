@@ -3,6 +3,19 @@
 version = 4
 
 [[package]]
+name = "arenaloom"
+version = "0.1.0"
+
+[[package]]
+name = "arenaloom-plan"
+version = "0.1.0"
+dependencies = [
+ "arenaloom",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -84,19 +97,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
-]
-
-[[package]]
-name = "tessera"
-version = "0.1.0"
-
-[[package]]
-name = "tessera-plan"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "tessera",
 ]
 
 [[package]]

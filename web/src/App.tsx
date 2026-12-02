@@ -41,9 +41,9 @@ export function App() {
   return (
     <main className="shell">
       <header className="top">
-        <h1><img className="mark" src="./favicon.svg" alt="" />tessera <span>arena</span></h1>
+        <h1><img className="mark" src="./favicon.svg" alt="" />arenaloom <span>arena</span></h1>
         <p className="source" role="status">
-          {trace.source === "sample" ? <>Sample data · run <code>tessera train --out web/public/trace.json</code> for yours</> : "Your trace"}
+          {trace.source === "sample" ? <>Sample data · run <code>arenaloom train --out web/public/trace.json</code> for yours</> : "Your trace"}
         </p>
       </header>
       <div className="poster">

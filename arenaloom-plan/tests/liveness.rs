@@ -1,7 +1,7 @@
 //! Liveness (src/liveness.rs).
 
-use tessera::Op;
-use tessera_plan::liveness::{Interval, intervals};
+use arenaloom::Op;
+use arenaloom_plan::liveness::{Interval, intervals};
 
 #[test]
 #[ignore = "stub: liveness::intervals"]

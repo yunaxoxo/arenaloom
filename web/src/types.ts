@@ -1,4 +1,4 @@
-// Mirrors tessera-plan/src/trace.rs and graph.rs (serde names).
+// Mirrors arenaloom-plan/src/trace.rs and graph.rs (serde names).
 
 export type Kind = "input" | "target" | "weight" | "bias" | "activation" | "loss" | "grad" | "recomputed";
 

@@ -1,6 +1,6 @@
 //! The interpreter. **Yours to implement.**
 //!
-//! Acceptance tests: `tessera-plan/tests/train.rs`.
+//! Acceptance tests: `arenaloom-plan/tests/train.rs`.
 
 // TODO(you): delete once the stub is implemented.
 #![allow(unused_variables, dead_code)]

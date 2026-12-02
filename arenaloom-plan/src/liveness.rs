@@ -5,8 +5,8 @@
 // TODO(you): delete once the stub is implemented.
 #![allow(unused_variables, dead_code)]
 
+use arenaloom::Op;
 use serde::Serialize;
-use tessera::Op;
 
 /// Inclusive program steps: the tensor holds a value needed by some op from
 /// `birth` (the op that writes it) to `death` (the last op that reads it).

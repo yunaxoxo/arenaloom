@@ -1,4 +1,4 @@
-//! `tessera plan` and `tessera train`. Finished.
+//! `arenaloom plan` and `arenaloom train`. Finished.
 //!
 //! Standard output: the JSON trace (unless `--out`); `train` also prints one
 //! `{"step", "loss"}` line per step to standard error. Exit codes: 0 success,
@@ -7,15 +7,15 @@
 use std::collections::HashMap;
 use std::process::ExitCode;
 
-use tessera::arena::Arena;
-use tessera::exec::train_step;
-use tessera_plan::data::{Rng, aligned_arena, init_params, write_batch};
-use tessera_plan::graph::Mlp;
-use tessera_plan::plan::{Options, Packer, build};
-use tessera_plan::trace::{Trace, plan_trace};
+use arenaloom::arena::Arena;
+use arenaloom::exec::train_step;
+use arenaloom_plan::data::{Rng, aligned_arena, init_params, write_batch};
+use arenaloom_plan::graph::Mlp;
+use arenaloom_plan::plan::{Options, Packer, build};
+use arenaloom_plan::trace::{Trace, plan_trace};
 
 const USAGE: &str =
-    "usage: tessera (plan | train) [--widths 8,64,64,64,1] [--batch 16] [--budget BYTES]
+    "usage: arenaloom (plan | train) [--widths 8,64,64,64,1] [--batch 16] [--budget BYTES]
        [--lr 0.05] [--steps 300] [--seed 7] [--out FILE]
 
   plan   plan the step twice (bump allocation, best-fit packing) and print the trace
@@ -107,7 +107,7 @@ fn main() -> ExitCode {
     let (command, values) = match parse() {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("tessera: {e}\n{USAGE}");
+            eprintln!("arenaloom: {e}\n{USAGE}");
             return ExitCode::from(2);
         }
     };
@@ -115,7 +115,7 @@ fn main() -> ExitCode {
     let json = match std::panic::catch_unwind(|| run(&command, &values)) {
         Ok(Ok(json)) => json,
         Ok(Err(e)) => {
-            eprintln!("tessera: {e}");
+            eprintln!("arenaloom: {e}");
             return ExitCode::from(1);
         }
         Err(panic) => {
@@ -125,8 +125,8 @@ fn main() -> ExitCode {
                 .or_else(|| panic.downcast_ref::<&str>().map(|s| s.to_string()))
                 .unwrap_or_else(|| "a panic".into());
             match msg.strip_prefix("not yet implemented: ") {
-                Some(stub) => eprintln!("tessera: not built yet: {stub}"),
-                None => eprintln!("tessera: panic: {msg}"),
+                Some(stub) => eprintln!("arenaloom: not built yet: {stub}"),
+                None => eprintln!("arenaloom: panic: {msg}"),
             }
             return ExitCode::from(1);
         }
@@ -135,7 +135,7 @@ fn main() -> ExitCode {
         Some(path) => match std::fs::write(path, json) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("tessera: {path}: {e}");
+                eprintln!("arenaloom: {path}: {e}");
                 ExitCode::from(1)
             }
         },
