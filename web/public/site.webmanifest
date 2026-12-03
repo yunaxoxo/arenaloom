@@ -3,8 +3,8 @@
   "short_name": "arenaloom",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#1C1A16",
-  "theme_color": "#1C1A16",
+  "background_color": "#00A383",
+  "theme_color": "#00A383",
   "icons": [
     {
       "src": "icon.svg",
